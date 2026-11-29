@@ -156,12 +156,19 @@
 
       <h2>How information is shared</h2>
       <p>Multiport does not sell, rent, or share your personal information with third parties — full stop.
-      The only exception is the infrastructure providers (such as hosting, email delivery, AI inference, and
-      analytics) that are technically necessary to run the Services. They process information only to keep
-      the Services running and are not permitted to use it for their own purposes. For AI-powered features
-      (such as Multiport Lunchbox AI), the text you submit is sent to third-party AI inference providers
-      (such as Cloudflare Workers AI and Anthropic) solely to generate a response, and is not used to train
-      their models.</p>
+      The only exception is the infrastructure providers that are technically necessary to run the Services,
+      and each is only used by the specific product that needs it:</p>
+      <ul>
+        <li><strong>Hosting and analytics.</strong> Used across the Services generally.</li>
+        <li><strong>Resend.</strong> Used by Multiport Games to send transactional email.</li>
+        <li><strong>Cloudflare Workers AI, DuckDuckGo, and Wikipedia.</strong> Used by Multiport Lunchbox AI
+        and PortAI to generate AI-assisted answers and look up information.</li>
+        <li><strong>Anthropic (Claude API).</strong> Used by Multiport Lunchbox AI as a fallback AI
+        provider.</li>
+      </ul>
+      <p>These providers process information only to keep the Services running and are not permitted to use
+      it for their own purposes. Text you submit to an AI-powered feature is sent to these providers solely
+      to generate a response and is not used to train their models.</p>
 
       <h2>Data retention</h2>
       <p>Information is kept for as long as needed to provide the Services or as required by law. You can
