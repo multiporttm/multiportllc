@@ -1006,6 +1006,47 @@ body {
   color: var(--blue);
 }
 
+/* 404 page */
+.error-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 90px 24px 110px;
+  text-align: center;
+}
+
+.error-code {
+  font-size: clamp(56px, 10vw, 84px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--blue);
+  margin: 0;
+  line-height: 1;
+}
+
+.error-page h1 {
+  font-size: clamp(24px, 3.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin: 8px 0 32px;
+}
+
+.error-bear {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto 32px;
+  display: block;
+  border-radius: 20px;
+}
+
+.error-message {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+
 .license-text {
   background: var(--card-bg);
   border: 1px solid var(--border);

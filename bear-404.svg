@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-labelledby="bear404title">
+  <title id="bear404title">A bear standing alone in a vast, empty landscape, looking around</title>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfe8ff"/>
+      <stop offset="100%" stop-color="#f3f8ff"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e7dcc3"/>
+      <stop offset="100%" stop-color="#d9cba8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- sky -->
+  <rect x="0" y="0" width="400" height="280" fill="url(#sky)"/>
+
+  <!-- sun -->
+  <circle cx="340" cy="55" r="22" fill="#ffe8a3"/>
+
+  <!-- clouds -->
+  <g fill="#ffffff" opacity="0.8">
+    <ellipse cx="70" cy="48" rx="26" ry="11"/>
+    <ellipse cx="92" cy="42" rx="18" ry="9"/>
+    <ellipse cx="180" cy="70" rx="20" ry="8"/>
+  </g>
+
+  <!-- distant horizon haze -->
+  <path d="M0,182 Q100,172 200,180 T400,178 V190 H0 Z" fill="#e9ecef" opacity="0.6"/>
+
+  <!-- ground, stretching empty to both edges -->
+  <rect x="0" y="186" width="400" height="94" fill="url(#ground)"/>
+
+  <!-- winding trail fading into the distance -->
+  <path d="M200,190 C190,210 230,225 205,245 C185,262 225,270 215,280" fill="none" stroke="#c9b98f" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- scattered, sparse scenery to sell the emptiness -->
+  <g fill="#b7a97f" opacity="0.7">
+    <ellipse cx="60" cy="210" rx="7" ry="3"/>
+    <ellipse cx="340" cy="230" rx="9" ry="3.5"/>
+    <ellipse cx="110" cy="260" rx="10" ry="3.5"/>
+    <ellipse cx="300" cy="190" rx="5" ry="2"/>
+  </g>
+  <g fill="#9a8f68" opacity="0.8">
+    <circle cx="48" cy="255" r="3"/>
+    <circle cx="355" cy="200" r="2.4"/>
+    <circle cx="130" cy="200" r="2"/>
+  </g>
+
+  <!-- bear, shading its eyes while it looks for a way out -->
+  <g>
+    <ellipse cx="200" cy="232" rx="30" ry="7" fill="#000000" opacity="0.08"/>
+
+    <!-- legs -->
+    <rect x="182" y="178" width="14" height="26" rx="7" fill="#8a5a3b"/>
+    <rect x="204" y="178" width="14" height="26" rx="7" fill="#8a5a3b"/>
+
+    <!-- hanging arm -->
+    <rect x="168" y="130" width="12" height="34" rx="6" fill="#8a5a3b"/>
+
+    <!-- body -->
+    <ellipse cx="200" cy="150" rx="28" ry="34" fill="#a06a43"/>
+    <ellipse cx="200" cy="162" rx="14" ry="16" fill="#c99a6e"/>
+
+    <!-- raised arm, shielding its eyes -->
+    <line x1="224" y1="136" x2="209" y2="103" stroke="#8a5a3b" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="208" cy="100" r="7.5" fill="#a06a43"/>
+
+    <!-- head -->
+    <circle cx="198" cy="100" r="22" fill="#a06a43"/>
+    <circle cx="184" cy="83" r="7.5" fill="#a06a43"/>
+    <circle cx="212" cy="83" r="7.5" fill="#a06a43"/>
+    <circle cx="184" cy="84" r="3.6" fill="#7a4e32"/>
+    <circle cx="212" cy="84" r="3.6" fill="#7a4e32"/>
+
+    <!-- snout -->
+    <ellipse cx="198" cy="107" rx="11" ry="8.5" fill="#dcb78c"/>
+    <ellipse cx="198" cy="102" rx="3.2" ry="2.4" fill="#4a3022"/>
+
+    <!-- eyes (left one peeking out past the raised paw) -->
+    <circle cx="190" cy="97" r="2.2" fill="#2c1b11"/>
+  </g>
+</svg>
