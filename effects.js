@@ -4,19 +4,11 @@
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Pause the background video for users who asked for reduced motion
-if (reducedMotion) {
-  document.querySelectorAll('.zoom-video').forEach((video) => {
-    video.pause();
-    video.removeAttribute('autoplay');
-  });
-}
-
 // Scroll-reveal fade/slide-up for cards and rows
 if (!reducedMotion) {
   const revealEls = document.querySelectorAll(
     '.feature-row, .product-card, .faq-item, .showcase-item, .mosaic-tip, .mosaic-panel, ' +
-    '.trust-item, .screenshot-card, .spotlight-slide, .cta-band'
+    '.trust-item, .screenshot-stack, .spotlight-slide, .cta-band'
   );
   revealEls.forEach((el, i) => {
     el.classList.add('reveal');
