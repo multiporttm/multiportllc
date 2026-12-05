@@ -656,6 +656,11 @@ body {
 .screenshot-stack {
   position: relative;
   display: inline-block;
+  transition: opacity 0.25s ease;
+}
+
+.screenshot-stack.is-swapping {
+  opacity: 0.25;
 }
 
 .screenshot-card {
@@ -1384,6 +1389,7 @@ footer {
 .screenshot-stack.reveal,
 .screenshot-stack.reveal-visible {
   transform: scale(var(--reveal-scale));
+  transition: opacity 0.25s ease, transform 0.6s ease;
 }
 
 .screenshot-stack.reveal {
