@@ -1224,6 +1224,10 @@ body {
   background: linear-gradient(135deg, #ff375f, #0a84ff);
 }
 
+.icon-nightclock {
+  background: linear-gradient(135deg, #1c1c3a, #3a3a6e);
+}
+
 .addon-badge {
   display: inline-block;
   font-size: 12px;
