@@ -242,6 +242,12 @@ body {
   padding: 3px 10px;
 }
 
+.extension-byline {
+  color: var(--muted);
+  font-size: 12px;
+  margin: -2px 0 10px;
+}
+
 /* Hero */
 .hero {
   display: flex;
@@ -1218,6 +1224,10 @@ body {
 
 .icon-extension {
   background: linear-gradient(135deg, #bf5af2, #5e5ce6);
+}
+
+.icon-textbit {
+  background: linear-gradient(135deg, #30d158, #0a84ff);
 }
 
 .icon-portai {
