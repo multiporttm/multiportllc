@@ -7,7 +7,7 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://umami-pi-lime.vercel.app; style-src 'self'; img-src 'self' data:; connect-src 'self' https://umami-pi-lime.vercel.app; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://analytics.multiportllc.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://analytics.multiportllc.com; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # consent.js and the logo it displays are meant to be embedded on other sites —
 # relax the resource policy just for these so cross-origin <script>/<img> loads aren't blocked.

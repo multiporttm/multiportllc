@@ -3,18 +3,26 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Multiport Consent — a tiny, portable cookie/analytics consent banner.
+ * Multiport Consent — a tiny, portable cookie/analytics consent popup.
  *
  * Embed on any site with:
  *
  *   <script src="https://multiportllc.com/consent.js" defer
- *     data-analytics-src="https://umami-pi-lime.vercel.app/script.js"
- *     data-analytics-website-id="YOUR-WEBSITE-ID"
+ *     data-analytics-src="https://analytics.multiportllc.com/script.js"
+ *     data-analytics-website-id="THIS-SITE'S-OWN-WEBSITE-ID"
  *     data-privacy-url="/privacy.html"></script>
  *
- * Only data-analytics-src and data-analytics-website-id are required to
+ * data-analytics-website-id is unique PER SITE — look it up in the Umami
+ * dashboard for that specific domain and do not reuse another site's id,
+ * even though every site can share the same data-analytics-src. Only
+ * data-analytics-src and data-analytics-website-id are required to
  * actually gate an analytics script; data-privacy-url is optional and
  * defaults to linking Multiport's own privacy policy.
+ *
+ * All styling is applied via direct element.style property assignment
+ * rather than a <style> tag or style="" attribute, so the popup renders
+ * correctly even on host pages with a strict CSP that omits
+ * style-src 'unsafe-inline'.
  */
 (function () {
   var thisScript = document.currentScript;
@@ -27,6 +35,14 @@
   };
 
   var STORAGE_KEY = 'mp-consent';
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function style(el, props) {
+    Object.keys(props).forEach(function (key) {
+      el.style[key] = props[key];
+    });
+    return el;
+  }
 
   function readConsent() {
     try {
@@ -56,113 +72,225 @@
     document.head.appendChild(s);
   }
 
-  function injectStyles() {
-    if (document.getElementById('mp-consent-styles')) return;
-    var style = document.createElement('style');
-    style.id = 'mp-consent-styles';
-    style.textContent =
-      '.mp-consent{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);' +
-      'width:calc(100% - 40px);max-width:460px;background:#0f172a;color:#fff;' +
-      'border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.35);' +
-      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;' +
-      'z-index:2147483000;box-sizing:border-box;}' +
-      '.mp-consent *{box-sizing:border-box;}' +
-      '.mp-consent h2{margin:0 0 8px;font-size:16px;font-weight:700;letter-spacing:-0.01em;}' +
-      '.mp-consent p{margin:0 0 16px;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.7);}' +
-      '.mp-consent-row{display:flex;align-items:flex-start;justify-content:space-between;' +
-      'gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,0.1);}' +
-      '.mp-consent-row-text strong{display:block;font-size:13px;font-weight:600;}' +
-      '.mp-consent-row-text span{display:block;font-size:12px;color:rgba(255,255,255,0.55);margin-top:2px;}' +
-      '.mp-consent-switch{position:relative;flex-shrink:0;width:38px;height:22px;margin-top:2px;}' +
-      '.mp-consent-switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;}' +
-      '.mp-consent-switch input:disabled{cursor:not-allowed;}' +
-      '.mp-consent-track{position:absolute;inset:0;background:rgba(255,255,255,0.18);' +
-      'border-radius:999px;transition:background 0.15s ease;}' +
-      '.mp-consent-switch input:checked + .mp-consent-track{background:#00c896;}' +
-      '.mp-consent-switch input:disabled + .mp-consent-track{background:rgba(0,200,150,0.5);}' +
-      '.mp-consent-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;' +
-      'background:#fff;border-radius:50%;transition:transform 0.15s ease;pointer-events:none;}' +
-      '.mp-consent-switch input:checked ~ .mp-consent-thumb{transform:translateX(16px);}' +
-      '.mp-consent-actions{display:flex;gap:10px;margin-top:18px;}' +
-      '.mp-consent-btn{flex:1;border:none;border-radius:10px;padding:10px 14px;font-size:13px;' +
-      'font-weight:600;cursor:pointer;font-family:inherit;}' +
-      '.mp-consent-btn-primary{background:linear-gradient(135deg,#0071e3,#00c896);color:#fff;}' +
-      '.mp-consent-btn-secondary{background:rgba(255,255,255,0.1);color:#fff;}' +
-      '.mp-consent-footer{display:flex;align-items:center;justify-content:space-between;' +
-      'gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);}' +
-      '.mp-consent-brand{display:flex;align-items:center;gap:6px;font-size:11px;' +
-      'color:rgba(255,255,255,0.5);text-decoration:none;}' +
-      '.mp-consent-brand img{width:14px;height:14px;display:block;}' +
-      '.mp-consent-brand:hover{color:rgba(255,255,255,0.8);}' +
-      '.mp-consent-privacy{font-size:11px;color:rgba(255,255,255,0.5);text-decoration:underline;}' +
-      '.mp-consent-privacy:hover{color:rgba(255,255,255,0.8);}' +
-      '@media (max-width:480px){.mp-consent{bottom:0;left:0;transform:none;width:100%;' +
-      'max-width:none;border-radius:18px 18px 0 0;}}';
-    document.head.appendChild(style);
+  function createSwitch(checked, disabled) {
+    var wrap = document.createElement('label');
+    style(wrap, {
+      position: 'relative', display: 'inline-block', width: '40px', height: '22px',
+      flexShrink: '0', marginTop: '2px', cursor: disabled ? 'not-allowed' : 'pointer',
+    });
+
+    var input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = checked;
+    input.disabled = !!disabled;
+    style(input, {
+      position: 'absolute', inset: '0', margin: '0', opacity: '0', width: '100%', height: '100%',
+      cursor: disabled ? 'not-allowed' : 'pointer',
+    });
+
+    var track = document.createElement('span');
+    style(track, {
+      position: 'absolute', inset: '0', borderRadius: '999px',
+      background: checked ? '#00c896' : 'rgba(255,255,255,0.2)',
+      transition: reducedMotion ? 'none' : 'background 0.15s ease', pointerEvents: 'none',
+    });
+
+    var thumb = document.createElement('span');
+    style(thumb, {
+      position: 'absolute', top: '2px', left: checked ? '20px' : '2px',
+      width: '18px', height: '18px', borderRadius: '50%', background: '#fff',
+      transition: reducedMotion ? 'none' : 'left 0.15s ease', pointerEvents: 'none',
+    });
+
+    input.addEventListener('change', function () {
+      track.style.background = input.checked ? '#00c896' : 'rgba(255,255,255,0.2)';
+      thumb.style.left = input.checked ? '20px' : '2px';
+    });
+
+    wrap.appendChild(input);
+    wrap.appendChild(track);
+    wrap.appendChild(thumb);
+    return { wrap: wrap, input: input };
+  }
+
+  function row(title, desc, checked, disabled, isFirst) {
+    var el = document.createElement('div');
+    style(el, {
+      display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '14px',
+      padding: '14px 0', borderTop: '1px solid rgba(255,255,255,0.1)',
+    });
+
+    var text = document.createElement('div');
+    var strong = document.createElement('strong');
+    strong.textContent = title;
+    style(strong, { display: 'block', fontSize: '14px', fontWeight: '600', color: '#fff' });
+    var span = document.createElement('span');
+    span.textContent = desc;
+    style(span, { display: 'block', fontSize: '12.5px', color: 'rgba(255,255,255,0.55)', marginTop: '2px' });
+    text.appendChild(strong);
+    text.appendChild(span);
+
+    var sw = createSwitch(checked, disabled);
+
+    el.appendChild(text);
+    el.appendChild(sw.wrap);
+    return { el: el, input: sw.input };
+  }
+
+  function button(label, primary) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    style(btn, {
+      flex: '1', border: 'none', borderRadius: '10px', padding: '12px 16px',
+      fontSize: '14px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit',
+      color: '#fff',
+      background: primary ? 'linear-gradient(135deg,#0071e3,#00c896)' : 'rgba(255,255,255,0.12)',
+      transition: reducedMotion ? 'none' : 'opacity 0.15s ease',
+    });
+    btn.addEventListener('mouseenter', function () {
+      btn.style.opacity = '0.85';
+    });
+    btn.addEventListener('mouseleave', function () {
+      btn.style.opacity = '1';
+    });
+    return btn;
   }
 
   function buildBanner() {
     var saved = readConsent();
     var analyticsDefault = saved ? saved.analytics : false;
 
-    var el = document.createElement('div');
-    el.className = 'mp-consent';
-    el.setAttribute('role', 'region');
-    el.setAttribute('aria-label', 'Cookie and analytics preferences');
-    el.innerHTML =
-      '<h2>Your privacy choices</h2>' +
-      '<p>We keep this simple: one cookie-free analytics toggle, nothing hidden.</p>' +
-      '<div class="mp-consent-row">' +
-      '<div class="mp-consent-row-text"><strong>Necessary</strong>' +
-      '<span>Required for the site to work. This site sets none right now.</span></div>' +
-      '<label class="mp-consent-switch">' +
-      '<input type="checkbox" checked disabled>' +
-      '<span class="mp-consent-track"></span><span class="mp-consent-thumb"></span>' +
-      '</label></div>' +
-      '<div class="mp-consent-row">' +
-      '<div class="mp-consent-row-text"><strong>Analytics</strong>' +
-      '<span>Cookie-free, anonymous page-view counts. Optional.</span></div>' +
-      '<label class="mp-consent-switch">' +
-      '<input type="checkbox" class="mp-consent-analytics-toggle"' + (analyticsDefault ? ' checked' : '') + '>' +
-      '<span class="mp-consent-track"></span><span class="mp-consent-thumb"></span>' +
-      '</label></div>' +
-      '<div class="mp-consent-actions">' +
-      '<button type="button" class="mp-consent-btn mp-consent-btn-secondary" data-mp-action="necessary">Necessary only</button>' +
-      '<button type="button" class="mp-consent-btn mp-consent-btn-primary" data-mp-action="accept">Accept all</button>' +
-      '</div>' +
-      '<div class="mp-consent-footer">' +
-      '<a class="mp-consent-brand" href="https://multiportllc.com" target="_blank" rel="noopener noreferrer">' +
-      '<img src="https://multiportllc.com/icon.svg" alt=""> Powered by Multiport</a>' +
-      '<a class="mp-consent-privacy" href="' + config.privacyUrl + '" target="_blank" rel="noopener noreferrer">Privacy policy</a>' +
-      '</div>';
+    var overlay = document.createElement('div');
+    style(overlay, {
+      position: 'fixed', inset: '0', background: 'rgba(15,23,42,0.6)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
+      zIndex: '2147483000',
+      fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif',
+      opacity: reducedMotion ? '1' : '0',
+      transition: reducedMotion ? 'none' : 'opacity 0.2s ease',
+    });
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Cookie and analytics preferences');
 
-    document.body.appendChild(el);
+    var modal = document.createElement('div');
+    style(modal, {
+      position: 'relative', background: '#0f172a', color: '#fff', borderRadius: '20px',
+      padding: '30px 28px', maxWidth: '420px', width: '100%',
+      boxShadow: '0 30px 80px rgba(0,0,0,0.45)', boxSizing: 'border-box',
+      transform: reducedMotion ? 'none' : 'scale(0.96)',
+      transition: reducedMotion ? 'none' : 'transform 0.2s ease',
+    });
 
-    var analyticsToggle = el.querySelector('.mp-consent-analytics-toggle');
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '\u00D7';
+    style(closeBtn, {
+      position: 'absolute', top: '16px', right: '16px', border: 'none', background: 'none',
+      color: 'rgba(255,255,255,0.5)', fontSize: '20px', lineHeight: '1', cursor: 'pointer', padding: '4px',
+    });
+
+    var heading = document.createElement('h2');
+    heading.textContent = 'Your privacy choices';
+    style(heading, { margin: '0 24px 8px 0', fontSize: '17px', fontWeight: '700', letterSpacing: '-0.01em' });
+
+    var desc = document.createElement('p');
+    desc.textContent = 'We keep this simple: one cookie-free analytics toggle, nothing hidden.';
+    style(desc, { margin: '0 0 4px', fontSize: '13px', lineHeight: '1.5', color: 'rgba(255,255,255,0.7)' });
+
+    var necessaryRow = row('Necessary', 'Required for the site to work. This site sets none right now.', true, true);
+    var analyticsRow = row('Analytics', 'Cookie-free, anonymous page-view counts. Optional.', analyticsDefault, false);
+
+    var actions = document.createElement('div');
+    style(actions, { display: 'flex', gap: '10px', marginTop: '20px' });
+    var necessaryBtn = button('Necessary only', false);
+    var acceptBtn = button('Accept all', true);
+    actions.appendChild(necessaryBtn);
+    actions.appendChild(acceptBtn);
+
+    var footer = document.createElement('div');
+    style(footer, {
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
+      flexWrap: 'wrap', marginTop: '18px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)',
+    });
+
+    var brand = document.createElement('a');
+    brand.href = 'https://multiportllc.com';
+    brand.target = '_blank';
+    brand.rel = 'noopener noreferrer';
+    style(brand, {
+      display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px',
+      color: 'rgba(255,255,255,0.5)', textDecoration: 'none',
+    });
+    var brandLogo = document.createElement('img');
+    brandLogo.src = 'https://multiportllc.com/icon.svg';
+    brandLogo.alt = '';
+    style(brandLogo, { width: '14px', height: '14px', display: 'block' });
+    var brandText = document.createElement('span');
+    brandText.textContent = 'Powered by Multiport';
+    brand.appendChild(brandLogo);
+    brand.appendChild(brandText);
+    brand.addEventListener('mouseenter', function () { brand.style.color = 'rgba(255,255,255,0.85)'; });
+    brand.addEventListener('mouseleave', function () { brand.style.color = 'rgba(255,255,255,0.5)'; });
+
+    var privacyLink = document.createElement('a');
+    privacyLink.href = config.privacyUrl;
+    privacyLink.target = '_blank';
+    privacyLink.rel = 'noopener noreferrer';
+    privacyLink.textContent = 'Privacy policy';
+    style(privacyLink, { fontSize: '11.5px', color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' });
+    privacyLink.addEventListener('mouseenter', function () { privacyLink.style.color = 'rgba(255,255,255,0.85)'; });
+    privacyLink.addEventListener('mouseleave', function () { privacyLink.style.color = 'rgba(255,255,255,0.5)'; });
+
+    footer.appendChild(brand);
+    footer.appendChild(privacyLink);
+
+    modal.appendChild(closeBtn);
+    modal.appendChild(heading);
+    modal.appendChild(desc);
+    modal.appendChild(necessaryRow.el);
+    modal.appendChild(analyticsRow.el);
+    modal.appendChild(actions);
+    modal.appendChild(footer);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    if (!reducedMotion) {
+      requestAnimationFrame(function () {
+        overlay.style.opacity = '1';
+        modal.style.transform = 'scale(1)';
+      });
+    }
 
     function close(analytics) {
       writeConsent(analytics);
       if (analytics) loadAnalytics();
-      el.remove();
+      document.removeEventListener('keydown', onKeydown);
+      overlay.remove();
     }
 
-    el.querySelector('[data-mp-action="accept"]').addEventListener('click', function () {
-      close(true);
-    });
-    el.querySelector('[data-mp-action="necessary"]').addEventListener('click', function () {
-      close(false);
-    });
-    analyticsToggle.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') event.preventDefault();
-    });
+    function onKeydown(event) {
+      if (event.key === 'Escape') close(false);
+    }
 
-    return el;
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) close(false);
+    });
+    closeBtn.addEventListener('click', function () { close(false); });
+    document.addEventListener('keydown', onKeydown);
+    necessaryBtn.addEventListener('click', function () { close(false); });
+    acceptBtn.addEventListener('click', function () { close(true); });
+
+    acceptBtn.focus();
+
+    return overlay;
   }
 
   function open() {
-    var existing = document.querySelector('.mp-consent');
+    var existing = document.querySelector('[role="dialog"][aria-label="Cookie and analytics preferences"]');
     if (existing) return existing;
-    injectStyles();
     return buildBanner();
   }
 
@@ -182,7 +310,6 @@
   if (consent && consent.analytics) {
     loadAnalytics();
   } else if (!consent) {
-    injectStyles();
     buildBanner();
   }
 })();
