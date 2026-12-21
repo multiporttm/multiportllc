@@ -9,15 +9,15 @@
  *
  *   <script src="https://multiportllc.com/consent.js" defer
  *     data-analytics-src="https://analytics.multiportllc.com/script.js"
- *     data-analytics-website-id="THIS-SITE'S-OWN-WEBSITE-ID"
- *     data-privacy-url="/privacy.html"></script>
+ *     data-analytics-website-id="THIS-SITE'S-OWN-WEBSITE-ID"></script>
  *
  * data-analytics-website-id is unique PER SITE — look it up in the Umami
  * dashboard for that specific domain and do not reuse another site's id,
- * even though every site can share the same data-analytics-src. Only
- * data-analytics-src and data-analytics-website-id are required to
- * actually gate an analytics script; data-privacy-url is optional and
- * defaults to linking Multiport's own privacy policy.
+ * even though every site shares the same data-analytics-src. Only
+ * data-analytics-src and data-analytics-website-id are needed to gate an
+ * analytics script. The privacy policy link always points at Multiport's
+ * one shared privacy policy (every Multiport site uses this same policy);
+ * pass data-privacy-url only in the rare case a site needs a different one.
  *
  * All styling is applied via direct element.style property assignment
  * rather than a <style> tag or style="" attribute, so the popup renders
@@ -159,7 +159,7 @@
 
   function buildBanner() {
     var saved = readConsent();
-    var analyticsDefault = saved ? saved.analytics : false;
+    var analyticsDefault = saved ? saved.analytics : true;
 
     var overlay = document.createElement('div');
     style(overlay, {
@@ -201,7 +201,7 @@
     style(desc, { margin: '0 0 4px', fontSize: '13px', lineHeight: '1.5', color: 'rgba(255,255,255,0.7)' });
 
     var necessaryRow = row('Necessary', 'Required for the site to work. This site sets none right now.', true, true);
-    var analyticsRow = row('Analytics', 'Cookie-free, anonymous page-view counts. Optional.', analyticsDefault, false);
+    var analyticsRow = row('Analytics', 'Cookie-free, anonymous page-view counts. On by default — turn off below if you\u2019d rather opt out.', analyticsDefault, false);
 
     var actions = document.createElement('div');
     style(actions, { display: 'flex', gap: '10px', marginTop: '20px' });
@@ -272,13 +272,13 @@
     }
 
     function onKeydown(event) {
-      if (event.key === 'Escape') close(false);
+      if (event.key === 'Escape') close(analyticsRow.input.checked);
     }
 
     overlay.addEventListener('click', function (event) {
-      if (event.target === overlay) close(false);
+      if (event.target === overlay) close(analyticsRow.input.checked);
     });
-    closeBtn.addEventListener('click', function () { close(false); });
+    closeBtn.addEventListener('click', function () { close(analyticsRow.input.checked); });
     document.addEventListener('keydown', onKeydown);
     necessaryBtn.addEventListener('click', function () { close(false); });
     acceptBtn.addEventListener('click', function () { close(true); });
@@ -307,9 +307,10 @@
   });
 
   var consent = readConsent();
-  if (consent && consent.analytics) {
-    loadAnalytics();
-  } else if (!consent) {
+  if (consent) {
+    if (consent.analytics) loadAnalytics();
+  } else {
+    loadAnalytics(); /* analytics is on by default until someone opts out */
     buildBanner();
   }
 })();
