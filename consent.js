@@ -176,7 +176,7 @@
       color: 'rgba(255,255,255,0.5)', textDecoration: 'none',
     });
     var brandLogo = document.createElement('img');
-    brandLogo.src = 'https://multiportllc.com/icon.svg';
+    brandLogo.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiAgPHJlY3QgeD0iMTI3IiB5PSIyNzAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIxMTAiIHJ4PSIzNSIgZmlsbD0iIzNkZGM1YyIvPgogIDxyZWN0IHg9IjIyMSIgeT0iMTkwIiB3aWR0aD0iNzAiIGhlaWdodD0iMTkwIiByeD0iMzUiIGZpbGw9IiNmN2U2NGMiLz4KICA8cmVjdCB4PSIzMTUiIHk9IjEyMCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjI2MCIgcng9IjM1IiBmaWxsPSIjMzczMGQxIi8+Cjwvc3ZnPg==';
     brandLogo.alt = '';
     style(brandLogo, { width: '14px', height: '14px', display: 'block' });
     var brandText = document.createElement('span');
